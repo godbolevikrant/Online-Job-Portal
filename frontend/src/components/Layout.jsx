@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar.jsx";
 import Footer from "./Footer.jsx";
+import Chatbot from "./Chatbot.jsx";
 
 export default function Layout() {
   return (
@@ -13,6 +14,8 @@ export default function Layout() {
       </main>
 
       <Footer />
+
+    <Chatbot />
 
     </div>
   );

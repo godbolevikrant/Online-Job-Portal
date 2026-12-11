@@ -6,6 +6,7 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
+const chatRoutes = require("./routes/chat.routes");
 
 const app = express();
 
@@ -50,6 +51,7 @@ const authLimiter = rateLimit({
 app.use("/api/auth", authLimiter, require("./routes/auth"));
 app.use("/api/jobs", require("./routes/jobs"));
 app.use("/api/applications", require("./routes/applications"));
+app.use("/api/chat", chatRoutes);
 
 // Health check
 app.get("/", (req, res) => {

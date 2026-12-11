@@ -18,14 +18,14 @@ export default function Footer() {
                 <i className="bi bi-briefcase-fill fs-5"></i>
               </span>
               <span className="fs-3 fw-bold">
-                North<span className="text-primary">board</span>
+                Job<span className="text-primary">Connect</span>
               </span>
             </Link>
 
             <p className="text-secondary pe-lg-5">
               Connecting talented people with great opportunities.
               Find your dream job or discover the right talent with
-              Northboard.
+              Job<span className="text-primary">Connect</span>.
             </p>
 
             <div className="d-flex gap-3 mt-3">
@@ -71,7 +71,7 @@ export default function Footer() {
 
             <p className="text-secondary mb-2">
               <i className="bi bi-envelope me-2 text-primary"></i>
-              support@northboard.com
+              support@jobconnect.com
             </p>
 
             <p className="text-secondary mb-2">
@@ -94,7 +94,7 @@ export default function Footer() {
 
           <div className="col-md-6">
             <p className="text-secondary small mb-0">
-              © {new Date().getFullYear()} Northboard. All rights reserved.
+              © {new Date().getFullYear()} JobConnect. All rights reserved.
             </p>
           </div>
 

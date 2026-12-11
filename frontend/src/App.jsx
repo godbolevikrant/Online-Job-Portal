@@ -10,6 +10,10 @@ import SeekerDashboard from "./pages/SeekerDashboard.jsx";
 import EmployerDashboard from "./pages/EmployerDashboard.jsx";
 import JobForm from "./pages/JobForm.jsx";
 import Applicants from "./pages/Applicants.jsx";
+import About from "./pages/About.jsx";
+import Contact from "./pages/Contact.jsx";
+
+
 
 export default function App() {
   return (
@@ -18,6 +22,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/jobs/:id" element={<JobDetail />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} /> 
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
@@ -31,5 +37,8 @@ export default function App() {
         <Route path="*" element={<p className="note">Page not found.</p>} />
       </Route>
     </Routes>
+  
+    
   );
+  
 }
