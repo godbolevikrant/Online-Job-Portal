@@ -40,15 +40,17 @@ export default function Chatbot() {
         ...updatedMessages,
         {
           role: "assistant",
-          content: data.reply
+          content: data.reply || "No response received from AI."
         }
       ]);
     } catch (error) {
+      console.error("Chatbot Error:", error);
+
       setMessages([
         ...updatedMessages,
         {
           role: "assistant",
-          content: "Sorry, something went wrong. Please try again."
+          content: error.message || "Sorry, something went wrong."
         }
       ]);
     } finally {
@@ -62,7 +64,11 @@ export default function Chatbot() {
       <button
         type="button"
         className="btn btn-primary rounded-circle shadow position-fixed bottom-0 end-0 m-4"
-        style={{ width: "60px", height: "60px", zIndex: 1050 }}
+        style={{
+          width: "60px",
+          height: "60px",
+          zIndex: 1050
+        }}
         onClick={() => setOpen(!open)}
         aria-label="Open AI chatbot"
       >
@@ -92,6 +98,7 @@ export default function Chatbot() {
             </div>
 
             <button
+              type="button"
               className="btn btn-sm text-white"
               onClick={() => setOpen(false)}
               aria-label="Close chatbot"
@@ -101,7 +108,10 @@ export default function Chatbot() {
           </div>
 
           {/* Messages */}
-          <div className="card-body overflow-auto bg-light">
+          <div
+            className="card-body overflow-auto bg-light"
+            style={{ minHeight: 0 }}
+          >
             {messages.map((item, index) => (
               <div
                 key={index}
@@ -117,7 +127,11 @@ export default function Chatbot() {
                       ? "bg-primary text-white"
                       : "bg-white border text-dark"
                   }`}
-                  style={{ maxWidth: "85%", whiteSpace: "pre-wrap" }}
+                  style={{
+                    maxWidth: "85%",
+                    whiteSpace: "pre-wrap",
+                    overflowWrap: "anywhere"
+                  }}
                 >
                   {item.content}
                 </div>
@@ -150,7 +164,11 @@ export default function Chatbot() {
                 disabled={loading || !message.trim()}
                 aria-label="Send message"
               >
-                <i className="bi bi-send-fill"></i>
+                {loading ? (
+                  <span className="spinner-border spinner-border-sm"></span>
+                ) : (
+                  <i className="bi bi-send-fill"></i>
+                )}
               </button>
             </form>
           </div>

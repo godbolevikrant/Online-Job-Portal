@@ -9,7 +9,9 @@ if (!process.env.OPENAI_API_KEY) {
 }
 
 const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+  apiKey: process.env.OPENAI_API_KEY,
+  maxRetries: 0,
+  timeout: 30000
 });
 
 router.post("/", async (req, res) => {
@@ -25,6 +27,7 @@ router.post("/", async (req, res) => {
     const conversation = messages
       .filter(
         (item) =>
+          item &&
           ["user", "assistant"].includes(item.role) &&
           typeof item.content === "string"
       )
@@ -44,34 +47,70 @@ router.post("/", async (req, res) => {
     }
 
     const response = await client.responses.create({
-      model: "gpt-5.5",
+      model: process.env.OPENAI_MODEL || "gpt-5.5",
+
       instructions: `
         You are JobConnect AI, a helpful assistant for an online job portal.
-        Help with job searching, resumes, interview preparation,
-        career guidance, applications and recruitment.
-        Give clear and practical answers.
+
+        Help users with:
+
+        1. Job searching
+        2. Resume writing
+        3. Interview preparation
+        4. Career guidance
+        5. Job applications
+        6. Recruitment
+        7. Professional development
+
+        Give clear, practical and professional answers.
+
+        Use simple language.
+
         Do not claim to have searched the live job database.
       `,
+
       input: conversation
     });
 
-    res.json({
-      reply: response.output_text || "I couldn't generate a response. Please try again."
+    return res.status(200).json({
+      reply:
+        response.output_text ||
+        "I couldn't generate a response. Please try again."
     });
 
   } catch (error) {
-    console.error("OpenAI API Error:", {
+    console.error("JobConnect AI Error:", {
       message: error.message,
       status: error.status,
       code: error.code,
       request_id: error.request_id
     });
 
-    res.status(error.status || 500).json({
+    if (res.headersSent) return;
+
+    if (error.status === 429) {
+      return res.status(429).json({
+        message: "AI usage limit reached or service is busy. Please try again later."
+      });
+    }
+
+    if (error.status === 401 || error.status === 403) {
+      return res.status(502).json({
+        message: "OpenAI authentication or permission error. Check your API configuration."
+      });
+    }
+
+    if (error.status >= 500) {
+      return res.status(503).json({
+        message: "AI service is temporarily unavailable. Please try again."
+      });
+    }
+
+    return res.status(500).json({
       message:
         process.env.NODE_ENV === "development"
           ? error.message
-          : "AI assistant is temporarily unavailable."
+          : "Something went wrong. Please try again."
     });
   }
 });
