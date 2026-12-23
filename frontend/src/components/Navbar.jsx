@@ -16,14 +16,19 @@ export default function Navbar() {
     navigate("/");
   };
 
+  const isEmployer = user?.role === "employer";
+  const isSeeker = user?.role === "seeker";
+
+  const roleLabel = isEmployer
+    ? "Employer"
+    : isSeeker
+      ? "Job Seeker"
+      : "";
+
   const linkClass = ({ isActive }) =>
     `nav-link rounded-pill px-3 fw-medium ${
       isActive ? "active bg-primary-subtle text-primary-emphasis" : ""
     }`;
-
-  const isEmployer = user?.role === "employer";
-  const isSeeker = user?.role === "seeker";
-  const roleLabel = isEmployer ? "Employer" : isSeeker ? "Job seeker" : "";
 
   return (
     <nav className="navbar navbar-expand-lg bg-body border-bottom shadow-sm sticky-top py-2">
@@ -51,7 +56,7 @@ export default function Navbar() {
           aria-controls="northNavbar"
           aria-expanded={open}
           aria-label="Toggle navigation"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen((prev) => !prev)}
         >
           <span className="navbar-toggler-icon"></span>
         </button>
@@ -64,6 +69,7 @@ export default function Navbar() {
           {/* Navigation Links */}
           <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1 mt-3 mt-lg-0">
 
+            {/* Browse Jobs - Both Roles */}
             <li className="nav-item">
               <NavLink
                 to="/jobs"
@@ -71,10 +77,11 @@ export default function Navbar() {
                 onClick={closeMenu}
               >
                 <i className="bi bi-search me-2"></i>
-                Browse jobs
+                Browse Jobs
               </NavLink>
             </li>
 
+            {/* Employer Links */}
             {isEmployer && (
               <>
                 <li className="nav-item">
@@ -85,7 +92,7 @@ export default function Navbar() {
                     onClick={closeMenu}
                   >
                     <i className="bi bi-grid me-2"></i>
-                    My jobs
+                    My Jobs
                   </NavLink>
                 </li>
 
@@ -96,12 +103,13 @@ export default function Navbar() {
                     onClick={closeMenu}
                   >
                     <i className="bi bi-plus-circle me-2"></i>
-                    Post a job
+                    Post a Job
                   </NavLink>
                 </li>
               </>
             )}
 
+            {/* Job Seeker Link */}
             {isSeeker && (
               <li className="nav-item">
                 <NavLink
@@ -110,34 +118,38 @@ export default function Navbar() {
                   onClick={closeMenu}
                 >
                   <i className="bi bi-file-earmark-text me-2"></i>
-                  My applications
+                  My Applications
                 </NavLink>
               </li>
             )}
 
-            {/* About */}
-            <li className="nav-item">
-              <NavLink
-                to="/about"
-                className={linkClass}
-                onClick={closeMenu}
-              >
-               
-                About
-              </NavLink>
-            </li>
+            {/* About - Hidden for Employer */}
+            {!isEmployer && (
+              <li className="nav-item">
+                <NavLink
+                  to="/about"
+                  className={linkClass}
+                  onClick={closeMenu}
+                >
+                  <i className="bi bi-info-circle me-2"></i>
+                  About
+                </NavLink>
+              </li>
+            )}
 
-            {/* Contact */}
-            <li className="nav-item">
-              <NavLink
-                to="/contact"
-                className={linkClass}
-                onClick={closeMenu}
-              >
-                
-                Contact
-              </NavLink>
-            </li>
+            {/* Contact - Hidden for Employer */}
+            {!isEmployer && (
+              <li className="nav-item">
+                <NavLink
+                  to="/contact"
+                  className={linkClass}
+                  onClick={closeMenu}
+                >
+                  <i className="bi bi-envelope me-2"></i>
+                  Contact
+                </NavLink>
+              </li>
+            )}
           </ul>
 
           {/* Right Side */}
@@ -152,10 +164,12 @@ export default function Navbar() {
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
                 >
+                  {/* User Avatar */}
                   <span className="d-inline-flex align-items-center justify-content-center bg-primary text-white fw-semibold rounded-circle px-3 py-2 lh-1">
-                    {user.name?.charAt(0).toUpperCase()}
+                    {user.name?.charAt(0).toUpperCase() || "U"}
                   </span>
 
+                  {/* User Details */}
                   <span className="text-start lh-sm me-auto">
                     <span className="d-block fw-semibold small">
                       {user.name}
@@ -171,10 +185,14 @@ export default function Navbar() {
                   <i className="bi bi-chevron-down small text-secondary"></i>
                 </button>
 
+                {/* Dropdown Menu */}
                 <ul className="dropdown-menu dropdown-menu-lg-end shadow border-0 mt-2 w-100">
 
                   <li>
-                    <h6 className="dropdown-header">Signed in as</h6>
+                    <h6 className="dropdown-header">
+                      Signed in as
+                    </h6>
+
                     <div className="px-3 pb-2 fw-semibold text-truncate">
                       {user.name}
                     </div>
@@ -184,6 +202,7 @@ export default function Navbar() {
                     <hr className="dropdown-divider" />
                   </li>
 
+                  {/* Employer Dropdown Links */}
                   {isEmployer && (
                     <>
                       <li>
@@ -193,7 +212,7 @@ export default function Navbar() {
                           onClick={closeMenu}
                         >
                           <i className="bi bi-grid me-2"></i>
-                          My jobs
+                          My Jobs
                         </Link>
                       </li>
 
@@ -204,12 +223,13 @@ export default function Navbar() {
                           onClick={closeMenu}
                         >
                           <i className="bi bi-plus-circle me-2"></i>
-                          Post a job
+                          Post a Job
                         </Link>
                       </li>
                     </>
                   )}
 
+                  {/* Job Seeker Dropdown Link */}
                   {isSeeker && (
                     <li>
                       <Link
@@ -218,7 +238,7 @@ export default function Navbar() {
                         onClick={closeMenu}
                       >
                         <i className="bi bi-file-earmark-text me-2"></i>
-                        My applications
+                        My Applications
                       </Link>
                     </li>
                   )}
@@ -227,6 +247,7 @@ export default function Navbar() {
                     <hr className="dropdown-divider" />
                   </li>
 
+                  {/* Logout */}
                   <li>
                     <button
                       type="button"
@@ -234,7 +255,7 @@ export default function Navbar() {
                       onClick={handleLogout}
                     >
                       <i className="bi bi-box-arrow-right me-2"></i>
-                      Log out
+                      Log Out
                     </button>
                   </li>
                 </ul>
@@ -246,7 +267,7 @@ export default function Navbar() {
                   className="btn btn-outline-secondary rounded-pill fw-semibold px-4"
                   onClick={closeMenu}
                 >
-                  Log in
+                  Log In
                 </Link>
 
                 <Link
@@ -254,11 +275,10 @@ export default function Navbar() {
                   className="btn btn-primary rounded-pill fw-semibold px-4"
                   onClick={closeMenu}
                 >
-                  Get started
+                  Get Started
                 </Link>
               </>
             )}
-
           </div>
         </div>
       </div>
