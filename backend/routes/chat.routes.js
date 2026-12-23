@@ -1,29 +1,28 @@
 
 const express = require("express");
-const OpenAI = require("openai");
 
 const router = express.Router();
 
-if (!process.env.OPENAI_API_KEY) {
-  throw new Error("OPENAI_API_KEY is missing from backend .env");
-}
+// Ollama Configuration
+const OLLAMA_URL =
+  process.env.OLLAMA_URL || "http://127.0.0.1:11434";
 
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  maxRetries: 0,
-  timeout: 30000
-});
+const OLLAMA_MODEL =
+  process.env.OLLAMA_MODEL || "llama3.2:1b";
 
+// JobConnect AI Chat Route
 router.post("/", async (req, res) => {
   try {
     const { messages } = req.body || {};
 
+    // Validate messages
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({
         message: "Please enter a message."
       });
     }
 
+    // Prepare conversation
     const conversation = messages
       .filter(
         (item) =>
@@ -46,71 +45,72 @@ router.post("/", async (req, res) => {
       });
     }
 
-    const response = await client.responses.create({
-      model: process.env.OPENAI_MODEL || "gpt-5.5",
+    // Send request to Ollama
+    const response = await fetch(`${OLLAMA_URL}/api/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: OLLAMA_MODEL,
 
-      instructions: `
-        You are JobConnect AI, a helpful assistant for an online job portal.
+        messages: [
+          {
+            role: "system",
+            content: `
+You are JobConnect AI, a helpful assistant for an online job portal.
 
-        Help users with:
+Help users with:
 
-        1. Job searching
-        2. Resume writing
-        3. Interview preparation
-        4. Career guidance
-        5. Job applications
-        6. Recruitment
-        7. Professional development
+1. Job searching
+2. Resume writing
+3. Interview preparation
+4. Career guidance
+5. Job applications
+6. Recruitment
+7. Professional development
 
-        Give clear, practical and professional answers.
+Give clear, practical and professional answers.
 
-        Use simple language.
+Use simple language.
 
-        Do not claim to have searched the live job database.
-      `,
+Keep answers relevant to employment and careers.
 
-      input: conversation
+Do not claim to have searched the live job database.
+`
+          },
+          ...conversation
+        ],
+
+        stream: false,
+
+        options: {
+          temperature: 0.7,
+          num_ctx: 2048
+        }
+      })
     });
+
+    if (!response.ok) {
+      throw new Error(
+        `Ollama API Error: ${response.status}`
+      );
+    }
+
+    const data = await response.json();
 
     return res.status(200).json({
       reply:
-        response.output_text ||
+        data.message?.content ||
         "I couldn't generate a response. Please try again."
     });
 
   } catch (error) {
-    console.error("JobConnect AI Error:", {
-      message: error.message,
-      status: error.status,
-      code: error.code,
-      request_id: error.request_id
-    });
+    console.error("JobConnect Ollama Error:", error);
 
-    if (res.headersSent) return;
-
-    if (error.status === 429) {
-      return res.status(429).json({
-        message: "AI usage limit reached or service is busy. Please try again later."
-      });
-    }
-
-    if (error.status === 401 || error.status === 403) {
-      return res.status(502).json({
-        message: "OpenAI authentication or permission error. Check your API configuration."
-      });
-    }
-
-    if (error.status >= 500) {
-      return res.status(503).json({
-        message: "AI service is temporarily unavailable. Please try again."
-      });
-    }
-
-    return res.status(500).json({
+    return res.status(503).json({
       message:
-        process.env.NODE_ENV === "development"
-          ? error.message
-          : "Something went wrong. Please try again."
+        "Unable to connect to Ollama. Please make sure Ollama is running."
     });
   }
 });
